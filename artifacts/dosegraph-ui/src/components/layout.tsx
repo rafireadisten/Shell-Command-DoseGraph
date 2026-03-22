@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link, useLocation } from "wouter";
-import { Activity, Pill, LayoutDashboard } from "lucide-react";
+import { Activity, Pill, LayoutDashboard, FlaskConical } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LayoutProps {
@@ -13,6 +13,7 @@ export function Layout({ children }: LayoutProps) {
   const navItems = [
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
     { href: "/drugs", label: "Drug Library", icon: Pill },
+    { href: "/prototype", label: "Dose Prototype", icon: FlaskConical },
   ];
 
   return (
