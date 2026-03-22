@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "DoseGraph UI"
+version = "1.0.0"
+id = "artifacts/dosegraph-ui"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21068
+
+[services.development]
+run = "pnpm --filter @workspace/dosegraph-ui run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dosegraph-ui", "run", "build" ]
+publicDir = "artifacts/dosegraph-ui/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21068"
+BASE_PATH = "/"

@@ -1,0 +1,20 @@
+packages:
+  "date-fns": "For formatting clinical timestamps and dates"
+  "recharts": "For rendering the beautiful dose visualization graphs"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "For integrating Zod with react-hook-form"
+  "zod": "For runtime validation of clinical input data"
+  "clsx": "For dynamic class merging"
+  "tailwind-merge": "For resolving tailwind class conflicts"
+  "lucide-react": "For beautiful, consistent clinical icons"
+  "react-hot-toast": "For elegant, minimal toast notifications"
+
+images:
+  - path: "artifacts/dosegraph-ui/public/images/clinical-bg.png"
+    description: "Abstract, very subtle clinical background pattern with soft geometric intersecting lines and extremely light blue and teal gradients. Very bright, minimal, white space dominant, premium healthcare tech aesthetic."
+    aspect_ratio: "16:9"
+
+notes:
+  - "The app uses a custom Modal component to avoid complex external UI library dependencies, keeping the bundle clean and highly customizable."
+  - "Assuming @workspace/api-client-react provides the exact hooks matching the generated api.ts"
+  - "Using date-fns for all date manipulations to ensure reliable timezone handling."

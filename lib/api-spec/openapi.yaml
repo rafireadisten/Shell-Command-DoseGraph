@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: DoseGraph API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: drugs
+    description: Drug dose data operations
+  - name: doses
+    description: Patient dose log operations
 paths:
   /healthz:
     get:
@@ -24,6 +27,117 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /drugs:
+    get:
+      operationId: listDrugs
+      tags: [drugs]
+      summary: List all drugs
+      responses:
+        "200":
+          description: List of drugs with dose limits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Drug"
+    post:
+      operationId: createDrug
+      tags: [drugs]
+      summary: Add a drug
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDrugInput"
+      responses:
+        "201":
+          description: Created drug
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Drug"
+
+  /drugs/{id}:
+    get:
+      operationId: getDrug
+      tags: [drugs]
+      summary: Get drug by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Drug details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Drug"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /doses:
+    get:
+      operationId: listDoses
+      tags: [doses]
+      summary: List dose logs (optionally filtered by drugId)
+      parameters:
+        - name: drugId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of dose entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoseEntry"
+    post:
+      operationId: logDose
+      tags: [doses]
+      summary: Log a dose
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDoseInput"
+      responses:
+        "201":
+          description: Logged dose entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoseEntry"
+
+  /doses/{id}:
+    delete:
+      operationId: deleteDose
+      tags: [doses]
+      summary: Delete a dose log entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +148,122 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Drug:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        genericName:
+          type: string
+        drugClass:
+          type: string
+        maxDailyDoseMg:
+          type: number
+          description: Maximum recommended daily dose in milligrams (from FDA/LexiComp)
+        maxSingleDoseMg:
+          type: number
+          description: Maximum single dose in milligrams
+        unit:
+          type: string
+          description: Dose unit (e.g. mg, mcg, g)
+        source:
+          type: string
+          description: Reference source (FDA, LexiComp, etc.)
+        notes:
+          type: string
+      required:
+        - id
+        - name
+        - genericName
+        - drugClass
+        - maxDailyDoseMg
+        - maxSingleDoseMg
+        - unit
+        - source
+
+    CreateDrugInput:
+      type: object
+      properties:
+        name:
+          type: string
+        genericName:
+          type: string
+        drugClass:
+          type: string
+        maxDailyDoseMg:
+          type: number
+        maxSingleDoseMg:
+          type: number
+        unit:
+          type: string
+        source:
+          type: string
+        notes:
+          type: string
+      required:
+        - name
+        - genericName
+        - drugClass
+        - maxDailyDoseMg
+        - maxSingleDoseMg
+        - unit
+        - source
+
+    DoseEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        drugId:
+          type: integer
+        drugName:
+          type: string
+        amountMg:
+          type: number
+          description: Dose given in milligrams
+        percentOfMaxDaily:
+          type: number
+          description: Dose as percent of max daily dose
+        percentOfMaxSingle:
+          type: number
+          description: Dose as percent of max single dose
+        takenAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+      required:
+        - id
+        - drugId
+        - drugName
+        - amountMg
+        - percentOfMaxDaily
+        - percentOfMaxSingle
+        - takenAt
+
+    CreateDoseInput:
+      type: object
+      properties:
+        drugId:
+          type: integer
+        amountMg:
+          type: number
+        takenAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+      required:
+        - drugId
+        - amountMg
+        - takenAt
