@@ -10,7 +10,7 @@ import {
   ReferenceLine,
 } from "recharts";
 
-const MAX_ENTRIES = 10;
+const MAX_ENTRIES = 15;
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 type MedRow = {
