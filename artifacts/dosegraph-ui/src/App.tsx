@@ -5,6 +5,7 @@ import { Toaster } from "react-hot-toast";
 // Pages
 import { Dashboard } from "@/pages/dashboard";
 import { DrugLibrary } from "@/pages/drug-library";
+import Prototype from "@/pages/prototype";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -21,6 +22,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/drugs" component={DrugLibrary} />
+      <Route path="/prototype" component={Prototype} />
       <Route component={NotFound} />
     </Switch>
   );
