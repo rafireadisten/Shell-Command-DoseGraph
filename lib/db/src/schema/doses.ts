@@ -1,6 +1,6 @@
 import { pgTable, serial, integer, real, timestamp, text } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
-import { z } from "zod/v4";
+import { z } from "zod";
 import { drugsTable } from "./drugs";
 
 export const dosesTable = pgTable("doses", {
