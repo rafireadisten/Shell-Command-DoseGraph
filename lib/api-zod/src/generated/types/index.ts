@@ -13,3 +13,6 @@ export * from "./drug";
 export * from "./errorResponse";
 export * from "./healthStatus";
 export * from "./listDosesParams";
+export * from "./medicationProfile";
+export * from "./medicationRowData";
+export * from "./saveProfileInput";

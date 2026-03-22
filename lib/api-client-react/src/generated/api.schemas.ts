@@ -61,6 +61,35 @@ export interface CreateDoseInput {
   notes?: string;
 }
 
+export interface MedicationRowData {
+  drug: string;
+  dose: string;
+  frequency: string;
+  maxDose: string;
+  dateStart: string;
+  dateEnd: string;
+  ongoing: boolean;
+}
+
+export interface MedicationProfile {
+  id: number;
+  name: string;
+  /** Graph view start date (YYYY-MM-DD) */
+  timeframeStart: string;
+  /** Graph view end date (YYYY-MM-DD) */
+  timeframeEnd: string;
+  medications: MedicationRowData[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SaveProfileInput {
+  name: string;
+  timeframeStart: string;
+  timeframeEnd: string;
+  medications: MedicationRowData[];
+}
+
 export type ListDosesParams = {
   drugId?: number;
 };

@@ -104,6 +104,128 @@ export const LogDoseBody = zod.object({
 });
 
 /**
+ * @summary List all saved medication profiles
+ */
+export const ListProfilesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  timeframeStart: zod.string().describe("Graph view start date (YYYY-MM-DD)"),
+  timeframeEnd: zod.string().describe("Graph view end date (YYYY-MM-DD)"),
+  medications: zod.array(
+    zod.object({
+      drug: zod.string(),
+      dose: zod.string(),
+      frequency: zod.string(),
+      maxDose: zod.string(),
+      dateStart: zod.string(),
+      dateEnd: zod.string(),
+      ongoing: zod.boolean(),
+    }),
+  ),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+export const ListProfilesResponse = zod.array(ListProfilesResponseItem);
+
+/**
+ * @summary Save a new medication profile
+ */
+export const SaveProfileBody = zod.object({
+  name: zod.string(),
+  timeframeStart: zod.string(),
+  timeframeEnd: zod.string(),
+  medications: zod.array(
+    zod.object({
+      drug: zod.string(),
+      dose: zod.string(),
+      frequency: zod.string(),
+      maxDose: zod.string(),
+      dateStart: zod.string(),
+      dateEnd: zod.string(),
+      ongoing: zod.boolean(),
+    }),
+  ),
+});
+
+/**
+ * @summary Load a saved profile
+ */
+export const GetProfileParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProfileResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  timeframeStart: zod.string().describe("Graph view start date (YYYY-MM-DD)"),
+  timeframeEnd: zod.string().describe("Graph view end date (YYYY-MM-DD)"),
+  medications: zod.array(
+    zod.object({
+      drug: zod.string(),
+      dose: zod.string(),
+      frequency: zod.string(),
+      maxDose: zod.string(),
+      dateStart: zod.string(),
+      dateEnd: zod.string(),
+      ongoing: zod.boolean(),
+    }),
+  ),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Update a saved profile
+ */
+export const UpdateProfileParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateProfileBody = zod.object({
+  name: zod.string(),
+  timeframeStart: zod.string(),
+  timeframeEnd: zod.string(),
+  medications: zod.array(
+    zod.object({
+      drug: zod.string(),
+      dose: zod.string(),
+      frequency: zod.string(),
+      maxDose: zod.string(),
+      dateStart: zod.string(),
+      dateEnd: zod.string(),
+      ongoing: zod.boolean(),
+    }),
+  ),
+});
+
+export const UpdateProfileResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  timeframeStart: zod.string().describe("Graph view start date (YYYY-MM-DD)"),
+  timeframeEnd: zod.string().describe("Graph view end date (YYYY-MM-DD)"),
+  medications: zod.array(
+    zod.object({
+      drug: zod.string(),
+      dose: zod.string(),
+      frequency: zod.string(),
+      maxDose: zod.string(),
+      dateStart: zod.string(),
+      dateEnd: zod.string(),
+      ongoing: zod.boolean(),
+    }),
+  ),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Delete a saved profile
+ */
+export const DeleteProfileParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
  * @summary Delete a dose log entry
  */
 export const DeleteDoseParams = zod.object({

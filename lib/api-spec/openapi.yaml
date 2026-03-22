@@ -13,6 +13,8 @@ tags:
     description: Drug dose data operations
   - name: doses
     description: Patient dose log operations
+  - name: profiles
+    description: Medication profile save/load
 paths:
   /healthz:
     get:
@@ -122,6 +124,99 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DoseEntry"
+
+  /profiles:
+    get:
+      operationId: listProfiles
+      tags: [profiles]
+      summary: List all saved medication profiles
+      responses:
+        "200":
+          description: List of profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MedicationProfile"
+    post:
+      operationId: saveProfile
+      tags: [profiles]
+      summary: Save a new medication profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveProfileInput"
+      responses:
+        "201":
+          description: Saved profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicationProfile"
+
+  /profiles/{id}:
+    get:
+      operationId: getProfile
+      tags: [profiles]
+      summary: Load a saved profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Profile data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicationProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateProfile
+      tags: [profiles]
+      summary: Update a saved profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveProfileInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicationProfile"
+    delete:
+      operationId: deleteProfile
+      tags: [profiles]
+      summary: Delete a saved profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
 
   /doses/{id}:
     delete:
@@ -267,3 +362,80 @@ components:
         - drugId
         - amountMg
         - takenAt
+
+    MedicationRowData:
+      type: object
+      properties:
+        drug:
+          type: string
+        dose:
+          type: string
+        frequency:
+          type: string
+        maxDose:
+          type: string
+        dateStart:
+          type: string
+        dateEnd:
+          type: string
+        ongoing:
+          type: boolean
+      required:
+        - drug
+        - dose
+        - frequency
+        - maxDose
+        - dateStart
+        - dateEnd
+        - ongoing
+
+    MedicationProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        timeframeStart:
+          type: string
+          description: Graph view start date (YYYY-MM-DD)
+        timeframeEnd:
+          type: string
+          description: Graph view end date (YYYY-MM-DD)
+        medications:
+          type: array
+          items:
+            $ref: "#/components/schemas/MedicationRowData"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - timeframeStart
+        - timeframeEnd
+        - medications
+        - createdAt
+        - updatedAt
+
+    SaveProfileInput:
+      type: object
+      properties:
+        name:
+          type: string
+        timeframeStart:
+          type: string
+        timeframeEnd:
+          type: string
+        medications:
+          type: array
+          items:
+            $ref: "#/components/schemas/MedicationRowData"
+      required:
+        - name
+        - timeframeStart
+        - timeframeEnd
+        - medications
