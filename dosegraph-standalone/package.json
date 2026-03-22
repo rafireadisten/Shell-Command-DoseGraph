@@ -1,0 +1,16 @@
+{
+  "name": "dosegraph-standalone",
+  "version": "1.0.0",
+  "description": "DoseGraph — medication dose visualizer. Run locally, no database required.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
