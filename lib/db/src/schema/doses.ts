@@ -1,4 +1,4 @@
-import { pgTable, serial, integer, real, timestamp, text } from "drizzle-orm/pg-core";
+import { pgTable, serial, integer, real, timestamp, text, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { drugsTable } from "./drugs";
@@ -8,6 +8,8 @@ export const dosesTable = pgTable("doses", {
   drugId: integer("drug_id").notNull().references(() => drugsTable.id, { onDelete: "cascade" }),
   amountMg: real("amount_mg").notNull(),
   takenAt: timestamp("taken_at").notNull(),
+  dateEnd: text("date_end"),
+  ongoing: boolean("ongoing").default(true).notNull(),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

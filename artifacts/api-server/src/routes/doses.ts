@@ -18,10 +18,13 @@ router.get("/doses", async (req, res) => {
         id: dosesTable.id,
         drugId: dosesTable.drugId,
         drugName: drugsTable.name,
+        drugUnit: drugsTable.unit,
         amountMg: dosesTable.amountMg,
         maxDailyDoseMg: drugsTable.maxDailyDoseMg,
         maxSingleDoseMg: drugsTable.maxSingleDoseMg,
         takenAt: dosesTable.takenAt,
+        dateEnd: dosesTable.dateEnd,
+        ongoing: dosesTable.ongoing,
         notes: dosesTable.notes,
       })
       .from(dosesTable)
@@ -33,10 +36,13 @@ router.get("/doses", async (req, res) => {
       id: r.id,
       drugId: r.drugId,
       drugName: r.drugName,
+      drugUnit: r.drugUnit,
       amountMg: r.amountMg,
       percentOfMaxDaily: r.maxDailyDoseMg > 0 ? (r.amountMg / r.maxDailyDoseMg) * 100 : 0,
       percentOfMaxSingle: r.maxSingleDoseMg > 0 ? (r.amountMg / r.maxSingleDoseMg) * 100 : 0,
       takenAt: r.takenAt.toISOString(),
+      dateEnd: r.dateEnd ?? null,
+      ongoing: r.ongoing,
       notes: r.notes ?? undefined,
     }));
 
@@ -65,12 +71,17 @@ router.post("/doses", async (req, res) => {
       return;
     }
 
+    const ongoing = req.body.ongoing !== false && req.body.ongoing !== "false";
+    const dateEnd = ongoing ? null : (req.body.dateEnd ?? null);
+
     const [dose] = await db
       .insert(dosesTable)
       .values({
         drugId: parsed.data.drugId,
         amountMg: parsed.data.amountMg,
         takenAt: new Date(parsed.data.takenAt),
+        dateEnd,
+        ongoing,
         notes: parsed.data.notes,
       })
       .returning();
@@ -79,10 +90,13 @@ router.post("/doses", async (req, res) => {
       id: dose.id,
       drugId: dose.drugId,
       drugName: drug.name,
+      drugUnit: drug.unit,
       amountMg: dose.amountMg,
       percentOfMaxDaily: drug.maxDailyDoseMg > 0 ? (dose.amountMg / drug.maxDailyDoseMg) * 100 : 0,
       percentOfMaxSingle: drug.maxSingleDoseMg > 0 ? (dose.amountMg / drug.maxSingleDoseMg) * 100 : 0,
       takenAt: dose.takenAt.toISOString(),
+      dateEnd: dose.dateEnd ?? null,
+      ongoing: dose.ongoing,
       notes: dose.notes ?? undefined,
     });
   } catch (err) {
