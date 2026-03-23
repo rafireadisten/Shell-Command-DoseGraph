@@ -49,7 +49,11 @@ router.get("/doses", async (req, res) => {
 
 router.post("/doses", async (req, res) => {
   try {
-    const parsed = LogDoseBody.safeParse(req.body);
+    const body = {
+      ...req.body,
+      takenAt: req.body.takenAt ? new Date(req.body.takenAt) : new Date(),
+    };
+    const parsed = LogDoseBody.safeParse(body);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.message });
       return;
