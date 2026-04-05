@@ -110,7 +110,32 @@ h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; margin-top: 24px; }
 
 @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 
+/* Log form — single compact row */
+.log-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+.log-field-med   { flex: 2 1 180px; min-width: 160px; }
+.log-field-amt   { flex: 1 1 110px; min-width: 100px; }
+.log-field-dt    { flex: 1.4 1 160px; min-width: 150px; }
+.log-field-date  { flex: 1 1 120px; min-width: 110px; }
+.log-field-notes { flex: 2 1 160px; min-width: 140px; }
+.log-field-submit { flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px; }
+.log-field-submit .btn-primary { white-space: nowrap; height: 38px; }
+
 .field { display: flex; flex-direction: column; gap: 5px; }
+
+/* Color swatch in summary table */
+.color-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
 
 .field label {
   font-size: 12px;

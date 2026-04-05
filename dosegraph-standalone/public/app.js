@@ -10,6 +10,11 @@
 // ─── Config ───────────────────────────────────────────────────────────────────
 const API = "";          // same origin; prepend "/api" to all calls
 const MAX_MED_ROWS = 15;
+
+// Register datalabels plugin globally (loaded from CDN in index.html)
+if (typeof ChartDataLabels !== "undefined") {
+  Chart.register(ChartDataLabels);
+}
 const COLORS = [
   "#2563eb","#16a34a","#dc2626","#d97706","#7c3aed",
   "#0891b2","#db2777","#65a30d","#ea580c","#6366f1",
@@ -187,6 +192,11 @@ $("#log-form").addEventListener("submit", async (e) => {
   renderDoseHistory();
 });
 
+function buildDrugColorMap() {
+  const drugNames = [...new Set(allDoses.map((d) => d.drugName))];
+  return Object.fromEntries(drugNames.map((n, i) => [n, COLORS[i % COLORS.length]]));
+}
+
 function renderDoseHistory() {
   const tbody = $("#dose-tbody");
   const noMsg = $("#no-doses");
@@ -198,8 +208,12 @@ function renderDoseHistory() {
   }
   noMsg.classList.add("hidden");
 
-  tbody.innerHTML = [...allDoses].reverse().map((d) => `
-    <tr>
+  const colorMap = buildDrugColorMap();
+
+  tbody.innerHTML = [...allDoses].reverse().map((d) => {
+    const drugColor = colorMap[d.drugName] || "#94a3b8";
+    return `
+    <tr style="border-left:4px solid ${drugColor}">
       <td>${fmtTime(d.takenAt)}</td>
       <td><strong>${d.drugName}</strong></td>
       <td>${d.amountMg} ${d.unit || "mg"}</td>
@@ -208,7 +222,8 @@ function renderDoseHistory() {
       <td>${d.notes || "—"}</td>
       <td><button class="del-btn" data-id="${d.id}">✕</button></td>
     </tr>
-  `).join("");
+  `;
+  }).join("");
 
   tbody.querySelectorAll(".del-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -227,10 +242,12 @@ function renderDoseHistory() {
 function renderDoseChart() {
   const canvas = $("#dose-chart");
   const noData = $("#no-chart-data");
+  const summaryWrap = $("#chart-summary-wrap");
 
   if (!allDoses.length) {
     canvas.style.display = "none";
     noData.classList.remove("hidden");
+    summaryWrap.classList.add("hidden");
     if (doseChartInst) { doseChartInst.destroy(); doseChartInst = null; }
     return;
   }
@@ -238,7 +255,7 @@ function renderDoseChart() {
   noData.classList.add("hidden");
 
   const drugNames = [...new Set(allDoses.map((d) => d.drugName))];
-  const colorMap = Object.fromEntries(drugNames.map((n, i) => [n, COLORS[i % COLORS.length]]));
+  const colorMap = buildDrugColorMap();
 
   // Build datasets — one per drug
   const datasets = drugNames.map((name) => {
@@ -275,13 +292,24 @@ function renderDoseChart() {
         },
       },
       plugins: {
-        annotation: undefined, // no annotation plugin needed
+        annotation: undefined,
         tooltip: {
           callbacks: {
             label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.y.toFixed(1)}%`,
           },
         },
         legend: { position: "top" },
+        datalabels: {
+          display: true,
+          align: "top",
+          anchor: "end",
+          color: (ctx) => colorMap[ctx.dataset.label] || "#334155",
+          font: { size: 10, weight: "700" },
+          formatter: (val) => val && val.y != null ? val.y.toFixed(1) + "%" : "",
+          padding: 2,
+          clamp: true,
+          clip: false,
+        },
       },
     },
     plugins: [{
@@ -308,6 +336,37 @@ function renderDoseChart() {
       },
     }],
   });
+
+  // Render color-coded summary table
+  renderChartSummaryTable(drugNames, colorMap);
+}
+
+function renderChartSummaryTable(drugNames, colorMap) {
+  const summaryWrap = $("#chart-summary-wrap");
+  const tbody = $("#chart-summary-tbody");
+
+  if (!drugNames.length) {
+    summaryWrap.classList.add("hidden");
+    return;
+  }
+
+  summaryWrap.classList.remove("hidden");
+
+  tbody.innerHTML = drugNames.map((name) => {
+    const entries = allDoses.filter((d) => d.drugName === name);
+    const latest = entries.reduce((a, b) => new Date(a.takenAt) > new Date(b.takenAt) ? a : b);
+    const color = colorMap[name] || "#94a3b8";
+    const dailyPct = latest.percentOfMaxDaily.toFixed(1);
+    const singlePct = latest.percentOfMaxSingle.toFixed(1);
+    return `
+      <tr>
+        <td><span class="color-swatch" style="background:${color}"></span></td>
+        <td><strong>${name}</strong></td>
+        <td style="font-weight:700;color:${pctColor(latest.percentOfMaxDaily)}">${dailyPct}%</td>
+        <td style="font-weight:700;color:${pctColor(latest.percentOfMaxSingle)}">${singlePct}%</td>
+      </tr>
+    `;
+  }).join("");
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
