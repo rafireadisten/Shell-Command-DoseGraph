@@ -86,8 +86,10 @@ export function DoseChart({ drug, doses }: DoseChartProps) {
             tickLine={false}
             axisLine={false}
             dx={-10}
+            domain={[0, (dataMax: number) => Math.max(100, Math.ceil(dataMax / 10) * 10)]}
+            tickFormatter={(value) => `${value}%`}
             label={{ 
-              value: `Amount (${drug.unit})`, 
+              value: "% Max Dose", 
               angle: -90, 
               position: "insideLeft",
               fill: "hsl(var(--muted-foreground))",
@@ -99,13 +101,13 @@ export function DoseChart({ drug, doses }: DoseChartProps) {
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted)/0.3)' }} />
           
           <ReferenceLine 
-            y={drug.maxSingleDoseMg} 
+            y={75} 
             stroke="hsl(var(--warning))" 
             strokeDasharray="4 4" 
             strokeWidth={2}
             label={{ 
               position: 'insideTopRight', 
-              value: `Max Single (${drug.maxSingleDoseMg}${drug.unit})`, 
+              value: 'Warning (75%)', 
               fill: 'hsl(var(--warning))', 
               fontSize: 12,
               fontWeight: 600 
@@ -113,20 +115,20 @@ export function DoseChart({ drug, doses }: DoseChartProps) {
           />
           
           <ReferenceLine 
-            y={drug.maxDailyDoseMg} 
+            y={100} 
             stroke="hsl(var(--destructive))" 
             strokeDasharray="4 4" 
             strokeWidth={2}
             label={{ 
               position: 'insideTopRight', 
-              value: `Max Daily (${drug.maxDailyDoseMg}${drug.unit})`, 
+              value: 'Max Single (100%)', 
               fill: 'hsl(var(--destructive))', 
               fontSize: 12,
               fontWeight: 600
             }} 
           />
           
-          <Bar dataKey="amountMg" radius={[6, 6, 0, 0]} maxBarSize={48}>
+          <Bar dataKey="percentOfMaxSingle" radius={[6, 6, 0, 0]} maxBarSize={48}>
             {chartData.map((entry, index) => {
               const isDanger = entry.percentOfMaxSingle >= 100 || entry.percentOfMaxDaily >= 100;
               const isWarning = entry.percentOfMaxSingle >= 75 || entry.percentOfMaxDaily >= 75;
