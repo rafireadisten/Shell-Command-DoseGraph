@@ -151,14 +151,21 @@ export default function ProfileViewer() {
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const profileParam = params.get("profile");
+    const preselectedId = profileParam ? parseInt(profileParam, 10) : null;
+
     (async () => {
       try {
         const res = await fetch(`${BASE}/api/profiles`);
         if (res.ok) {
           const data: SavedProfile[] = await res.json();
           setProfiles(data);
-          // Auto-select all profiles on load
-          setSelectedIds(new Set(data.map((p) => p.id)));
+          if (preselectedId && data.some((p) => p.id === preselectedId)) {
+            setSelectedIds(new Set([preselectedId]));
+          } else {
+            setSelectedIds(new Set(data.map((p) => p.id)));
+          }
         }
       } finally {
         setLoading(false);

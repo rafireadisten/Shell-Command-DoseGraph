@@ -8,6 +8,7 @@ import { DrugLibrary } from "@/pages/drug-library";
 import Prototype from "@/pages/prototype";
 import ProfileViewer from "@/pages/profile-viewer";
 import LogDose from "@/pages/log-dose";
+import Account from "@/pages/account";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -27,6 +28,7 @@ function Router() {
       <Route path="/prototype" component={Prototype} />
       <Route path="/profiles" component={ProfileViewer} />
       <Route path="/log" component={LogDose} />
+      <Route path="/account" component={Account} />
       <Route component={NotFound} />
     </Switch>
   );
