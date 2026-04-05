@@ -22,9 +22,12 @@ router.get("/doses", async (req, res) => {
         amountMg: dosesTable.amountMg,
         maxDailyDoseMg: drugsTable.maxDailyDoseMg,
         maxSingleDoseMg: drugsTable.maxSingleDoseMg,
-        takenAt: dosesTable.takenAt,
+        route: dosesTable.route,
+        frequency: dosesTable.frequency,
+        dateStart: dosesTable.dateStart,
         dateEnd: dosesTable.dateEnd,
         ongoing: dosesTable.ongoing,
+        takenAt: dosesTable.takenAt,
         notes: dosesTable.notes,
       })
       .from(dosesTable)
@@ -40,9 +43,12 @@ router.get("/doses", async (req, res) => {
       amountMg: r.amountMg,
       percentOfMaxDaily: r.maxDailyDoseMg > 0 ? (r.amountMg / r.maxDailyDoseMg) * 100 : 0,
       percentOfMaxSingle: r.maxSingleDoseMg > 0 ? (r.amountMg / r.maxSingleDoseMg) * 100 : 0,
-      takenAt: r.takenAt.toISOString(),
+      route: r.route ?? null,
+      frequency: r.frequency ?? null,
+      dateStart: r.dateStart ?? null,
       dateEnd: r.dateEnd ?? null,
       ongoing: r.ongoing,
+      takenAt: r.takenAt.toISOString(),
       notes: r.notes ?? undefined,
     }));
 
@@ -57,7 +63,11 @@ router.post("/doses", async (req, res) => {
   try {
     const body = {
       ...req.body,
-      takenAt: req.body.takenAt ? new Date(req.body.takenAt) : new Date(),
+      takenAt: req.body.dateStart
+        ? new Date(req.body.dateStart)
+        : req.body.takenAt
+          ? new Date(req.body.takenAt)
+          : new Date(),
     };
     const parsed = LogDoseBody.safeParse(body);
     if (!parsed.success) {
@@ -73,15 +83,21 @@ router.post("/doses", async (req, res) => {
 
     const ongoing = req.body.ongoing !== false && req.body.ongoing !== "false";
     const dateEnd = ongoing ? null : (req.body.dateEnd ?? null);
+    const dateStart = req.body.dateStart ?? null;
+    const route = req.body.route?.trim() || null;
+    const frequency = req.body.frequency?.trim() || null;
 
     const [dose] = await db
       .insert(dosesTable)
       .values({
         drugId: parsed.data.drugId,
         amountMg: parsed.data.amountMg,
-        takenAt: new Date(parsed.data.takenAt),
+        route,
+        frequency,
+        dateStart,
         dateEnd,
         ongoing,
+        takenAt: new Date(parsed.data.takenAt),
         notes: parsed.data.notes,
       })
       .returning();
@@ -94,9 +110,12 @@ router.post("/doses", async (req, res) => {
       amountMg: dose.amountMg,
       percentOfMaxDaily: drug.maxDailyDoseMg > 0 ? (dose.amountMg / drug.maxDailyDoseMg) * 100 : 0,
       percentOfMaxSingle: drug.maxSingleDoseMg > 0 ? (dose.amountMg / drug.maxSingleDoseMg) * 100 : 0,
-      takenAt: dose.takenAt.toISOString(),
+      route: dose.route ?? null,
+      frequency: dose.frequency ?? null,
+      dateStart: dose.dateStart ?? null,
       dateEnd: dose.dateEnd ?? null,
       ongoing: dose.ongoing,
+      takenAt: dose.takenAt.toISOString(),
       notes: dose.notes ?? undefined,
     });
   } catch (err) {

@@ -7,9 +7,12 @@ export const dosesTable = pgTable("doses", {
   id: serial("id").primaryKey(),
   drugId: integer("drug_id").notNull().references(() => drugsTable.id, { onDelete: "cascade" }),
   amountMg: real("amount_mg").notNull(),
-  takenAt: timestamp("taken_at").notNull(),
+  route: text("route"),
+  frequency: text("frequency"),
+  dateStart: text("date_start"),
   dateEnd: text("date_end"),
   ongoing: boolean("ongoing").default(true).notNull(),
+  takenAt: timestamp("taken_at").notNull(),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
