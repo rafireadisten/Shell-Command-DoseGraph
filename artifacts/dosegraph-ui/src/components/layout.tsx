@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link, useLocation } from "wouter";
-import { Activity, Pill, LayoutDashboard, FlaskConical, LineChart, ClipboardList, UserCircle } from "lucide-react";
+import { Activity, Pill, LayoutDashboard, FlaskConical, LineChart, ClipboardList, UserCircle, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LayoutProps {
@@ -17,6 +17,7 @@ export function Layout({ children }: LayoutProps) {
     { href: "/log", label: "Log Dose", icon: ClipboardList },
     { href: "/profiles", label: "Profile Viewer", icon: LineChart },
     { href: "/account", label: "Account", icon: UserCircle },
+    { href: "/sample-data", label: "Sample Data", icon: Sparkles },
   ];
 
   return (

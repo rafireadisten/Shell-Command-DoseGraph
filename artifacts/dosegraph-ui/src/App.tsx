@@ -9,6 +9,7 @@ import Prototype from "@/pages/prototype";
 import ProfileViewer from "@/pages/profile-viewer";
 import LogDose from "@/pages/log-dose";
 import Account from "@/pages/account";
+import SampleData from "@/pages/sample-data";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/profiles" component={ProfileViewer} />
       <Route path="/log" component={LogDose} />
       <Route path="/account" component={Account} />
+      <Route path="/sample-data" component={SampleData} />
       <Route component={NotFound} />
     </Switch>
   );
